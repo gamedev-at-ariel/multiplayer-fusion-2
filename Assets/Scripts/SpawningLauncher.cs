@@ -71,9 +71,12 @@ public class SpawningLauncher: EmptyLauncher {
         }
     }
 
+    /* This function is called by Fusion when it expects user input. */
     public override void OnInput(NetworkRunner runner, NetworkInput input) {
         inputData.moveActionValue = moveAction.ReadValue<Vector2>();
-        input.Set(inputData);    // pass inputData by value 
+        input.Set(inputData);    // Send inputData to the Fusion engine *by value*.
+
+        // Prepare inputData for the next send.
         inputData.shootActionValue = false; // clear shoot flag
         inputData.colorActionValue = false; // clear shoot flag
     }

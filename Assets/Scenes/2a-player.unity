@@ -282,14 +282,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   m_Enabled: 1
-  serializedVersion: 11
+  serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 2
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
+  m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
     m_Type: 2
     m_Resolution: -1
@@ -463,6 +463,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &560296110
 MeshFilter:
@@ -559,6 +560,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &639762188
 MeshFilter:
@@ -663,6 +665,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &705775646
 MeshFilter:
@@ -801,6 +804,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1270235947
 MeshFilter:
@@ -889,7 +893,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bcbe0fb4226110344b4b108c0fa0e50e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _playerPrefab:
+  playerPrefab:
     RawGuidValue: 03f523969c990db499b6c314ac84f8c9
   spawnPoints:
   - {fileID: 2026097074}
@@ -945,6 +949,7 @@ MonoBehaviour:
       m_Action: Move
       m_Flags: 8
     m_Flags: 0
+    m_Priority: 0
   shootAction:
     m_Name: Shoot
     m_Type: 1
@@ -962,6 +967,7 @@ MonoBehaviour:
       m_Action: Shoot
       m_Flags: 0
     m_Flags: 0
+    m_Priority: 0
   colorAction:
     m_Name: Color
     m_Type: 1
@@ -979,6 +985,7 @@ MonoBehaviour:
       m_Action: Color
       m_Flags: 0
     m_Flags: 0
+    m_Priority: 0
 --- !u!1 &2026097073
 GameObject:
   m_ObjectHideFlags: 0
@@ -1059,6 +1066,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &2026097076
 MeshFilter:

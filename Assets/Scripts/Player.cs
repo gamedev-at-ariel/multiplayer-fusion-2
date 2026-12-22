@@ -22,7 +22,7 @@ public class Player: NetworkBehaviour
 
     private Vector3 moveDirection, velocity;
     public override void FixedUpdateNetwork() {    // Instead of  Update and FixedUpdate
-        if (GetInput(out NetworkInputData inputData)) {
+        if (base.GetInput(out NetworkInputData inputData)) {
             if (inputData.moveActionValue.magnitude > 0) {
                 moveDirection = new Vector3(inputData.moveActionValue.x, 0, inputData.moveActionValue.y);
                 moveDirection.Normalize();
