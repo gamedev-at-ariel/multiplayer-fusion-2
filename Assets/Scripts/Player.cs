@@ -31,6 +31,9 @@ public class Player: NetworkBehaviour
                 velocity = transform.TransformDirection(moveDirection * speed); // Move in the direction you look:
                 Vector3 DeltaX = velocity * Runner.DeltaTime;
                 //Debug.Log($"moveDirection={moveDirection}, velocity={velocity}, DeltaX = {DeltaX}");
+                // On a client, Fusion often returns the player to the last position received from the host, and then replays the newer inputs.
+                // CharacterController remembers its own old position and ignores this correction, unless we synchronize it before moving.
+                Physics.SyncTransforms();
                 _cc.Move(DeltaX);
             }
 

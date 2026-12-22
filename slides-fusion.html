@@ -140,7 +140,7 @@
 
 	<section>
 		<h2>קלט 1: הגדרת המבנה</h2>
-		<pre dir="ltr"><code class="cs" data-trim>
+		<pre dir="ltr" style="direction:ltr; text-align:left"><code class="cs" style="direction:ltr; text-align:left" data-trim>
 public struct NetworkInputData : INetworkInput {
     public Vector2 moveActionValue;
     public float lookYaw;
@@ -156,7 +156,7 @@ public struct NetworkInputData : INetworkInput {
 
 	<section>
 		<h2>קלט 2: איסוף ושליחה</h2>
-		<pre dir="ltr"><code class="cs" data-trim>
+		<pre dir="ltr" style="direction:ltr; text-align:left"><code class="cs" style="direction:ltr; text-align:left" data-trim>
 void Update() {
     if (shootAction.WasPressedThisFrame())
         inputData.shootActionValue = true;
@@ -177,7 +177,7 @@ public override void OnInput(
 
 	<section>
 		<h2>קלט 3: קריאה וביצוע</h2>
-		<pre dir="ltr"><code class="cs" data-trim>
+		<pre dir="ltr" style="direction:ltr; text-align:left"><code class="cs" style="direction:ltr; text-align:left" data-trim>
 public override void FixedUpdateNetwork() {
     if (GetInput(out NetworkInputData inputData)) {
         // turn and move the player
