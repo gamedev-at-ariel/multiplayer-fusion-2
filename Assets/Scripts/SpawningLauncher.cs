@@ -3,6 +3,7 @@ using UnityEngine;
 using Fusion;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 // This class launches Fusion NetworkRunner, and also spanws a new avatar whenever a player joins.
 public class SpawningLauncher: EmptyLauncher {
@@ -10,7 +11,8 @@ public class SpawningLauncher: EmptyLauncher {
 
     // Part A:   spawn and despawn player characters
 
-    [SerializeField] Fusion.NetworkPrefabRef playerPrefab;
+    [FormerlySerializedAs("playerPrefab")]  // Some scenes were saved when this field was called "playerPrefab".
+    [SerializeField] Fusion.NetworkPrefabRef _playerPrefab;
     [SerializeField] UnityEngine.Transform[] spawnPoints;
 
     private Dictionary<Fusion.PlayerRef, Fusion.NetworkObject> _spawnedCharacters = new Dictionary<PlayerRef, NetworkObject>();
@@ -23,7 +25,7 @@ public class SpawningLauncher: EmptyLauncher {
             // Create a unique position for the player
             Vector3 spawnPosition = spawnPoints[joiningPlayer.AsIndex % spawnPoints.Length].position;
             //new Vector3((player.RawEncoded % runner.Config.Simulation.PlayerCount) * 3, 0, 0);
-            NetworkObject networkPlayerObject = runner.Spawn(playerPrefab, spawnPosition, Quaternion.identity, /*input authority:*/ joiningPlayer); // instead of "Instantiate"
+            NetworkObject networkPlayerObject = runner.Spawn(_playerPrefab, spawnPosition, Quaternion.identity, /*input authority:*/ joiningPlayer); // instead of "Instantiate"
             // Keep track of the player avatars for easy access
             _spawnedCharacters.Add(joiningPlayer, networkPlayerObject);
         }
@@ -74,6 +76,8 @@ public class SpawningLauncher: EmptyLauncher {
     /* This function is called by Fusion when it expects user input. */
     public override void OnInput(NetworkRunner runner, NetworkInput input) {
         inputData.moveActionValue = moveAction.ReadValue<Vector2>();
+        if (Camera.main != null)
+            inputData.lookYaw = Camera.main.transform.eulerAngles.y;
         input.Set(inputData);    // Send inputData to the Fusion engine *by value*.
 
         // Prepare inputData for the next send.

@@ -15,6 +15,8 @@ public class FirstPersonCamera: MonoBehaviour {
     private Transform target;
     internal void SetTarget(Transform transform) {
         this.target = transform;
+        this.transform.rotation = target.rotation;  // start by looking forward
+        Cursor.lockState = CursorLockMode.Locked;   // let the mouse turn the camera freely (press Esc in the editor to release)
     }
     void LateUpdate() {
         if (target == null) return;

@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -269,6 +270,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d511b4d01df4d5049a71fa62d5a25369, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 854ad6aa66ce4124195c82e2f9bca026, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rotationSpeed: 0.1
+  horizontalRotation: 1
+  minHorizontalRotation: -360
+  maxHorizontalRotation: 360
+  verticalRotation: 1
+  minVerticalRotation: -45
+  maxVerticalRotation: 45
+  lookLocation:
+    m_Name: Look Location
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 5b0c7a52-3e0f-4c1d-9a86-2f4d1e7b9c30
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: c81e6f0b-94d2-4b7a-8f35-6a0d2c9e5b17
+      m_Path: <Mouse>/delta
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Look Location
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0

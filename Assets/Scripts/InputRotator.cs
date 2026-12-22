@@ -1,12 +1,12 @@
-using Fusion;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /**
  * This component rotates its object according to the mouse movement, in a given rotation speed.
- * TODO: Use the network-based input rather than the Update method.
+ * It should be attached to the local camera, which is not a network object.
+ * The camera angle is sent to the network in SpawningLauncher.OnInput.
  */
-public class InputRotator : NetworkBehaviour {
+public class InputRotator : MonoBehaviour {
     [SerializeField] float rotationSpeed = 0.1f;
 
     [Tooltip("Rotate the object according to the mouse X-axis movement?")]

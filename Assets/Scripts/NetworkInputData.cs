@@ -14,6 +14,7 @@ using UnityEngine;
 public struct NetworkInputData : INetworkInput
 {
     public Vector2 moveActionValue;
+    public float lookYaw;   // horizontal camera angle, in degrees
     public bool shootActionValue;
     public bool colorActionValue;
 }

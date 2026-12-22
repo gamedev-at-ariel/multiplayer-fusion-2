@@ -1,0 +1,239 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+		<title>פיתוח משחקי מחשב - משחקים מרובי שחקנים</title>
+
+		<link rel="stylesheet" href="../revealjs/css/reset.css">
+		<link rel="stylesheet" href="../revealjs/css/reveal.css">
+		<link rel="stylesheet" href="../revealjs/css/theme/black.css">
+		<link rel="stylesheet" href="../revealjs/lib/css/monokai.css">		<!-- Theme used for syntax highlighting of code -->
+
+		<link rel="stylesheet" href="../utils/slides.css">
+	</head>
+<body>
+
+<div class="reveal">
+<div class="slides">
+
+<section class="firstslide">
+	<h1>פיתוח
+	<br/>
+		משחקי מחשב</h1>
+	<h2> משחקים מרובי-שחקנים </h2>
+	<p>אראל סגל-הלוי</p>
+</section>
+
+
+<section>
+	<h1>ריבוי שחקנים - אתגרים</h1>
+	<ol>
+		<li class="fragment">עקביות המצב - State Consistency		</li>
+		<li class="fragment">סמכות לשינוי המצב - State Authority		</li>
+	</ol>
+	</section>
+	
+
+<section>
+<h1>מנועי ריבוי שחקנים</h1>
+<ol>
+	<li class="fragment">Unity Netcode:
+		<ul>
+			<li>+: בא עם יוניטי.</li>
+			<li>-: יותר מסובך להעלות לרשת.</li>
+		</ul>
+	</li>
+	<li class="fragment">Photon Fusion:
+		<ul>
+			<li>+: <a href="https://www.photonengine.com/fusion/pricing">שרת אירוח בחינם עד 20 שחקנים בו-זמנית (CCU)</a>.</li>
+			<li>+: ניתן לשחק דרך itch.io.
+			</li>
+		</ul>
+	</li>
+</ol>
+</section>
+
+<section>
+<h1>Fusion - טופולוגיות</h1>
+<ol style="font-size:36px">
+	<li>Dedicated Server: בונים קוד מיוחד שמותקן על שרת ייעודי. הסמכות לשינוי המצב נתונה לשרת בלבד. 
+		הלקוחות יכולים להשפיע על המצב רק ע"י שליחת בקשה לשרת. יתרון: הכי בטוח. חיסרון: הכי יקר ומסובך. מתאים למשחקים תחרותיים.
+	</li>
+	<li>
+		Host-Client:  אחד השחקנים (כברירת מחדל: הראשון שנכנס לחדר) הוא ה"מארח". הוא משמש גם כשרת, וגם כאחד השחקנים. יתרון: יותר פשוט וזול. חיסרון: פחות בטוח - המארח יכול לרמות. מתאים למשחקים חברתיים.
+	</li>
+	<li>
+		Shared: הסמכות לשינוי המצב היא משותפת: לכל שחקן יש סמכות לשנות את העצמים שהוא יוצר. יתרונות: קל ומהיר, מתאים למשחקים על ניידים. חסרון: פחות בטוח מפני שינויים.
+	</li>
+</ol>
+</section>
+
+<section>
+	<img width='100%' height="100%" src="fusion-06.jpg"/>
+</section>
+
+<section>
+	<h1>מנוע Fusion - הכנה</h1>
+	<ol>
+		<li class="fragment"><a href="https://www.photonengine.com/">באתר פוטון</a>:  חשבון, יצירת אפליקציה,  <a href="https://doc.photonengine.com/fusion/current/getting-started/sdk-download">הורדת החבילה</a>.</li>
+		<li class="fragment">ביוניטי: פרוייקט חדש, ייבוא חבילת פיוזן <small>(Assets, Import Package, Custom Package)</small>
+		</li>
+		<!-- li class="fragment">
+				ייבוא חבילת מונו-ססיל <small>(Package Manager, +, from git URL, com.unity.nuget.mono-cecil@1.10.2)</small -->
+		</li>
+		<li class="fragment">
+			Edit - Project Settings - Editor - Asset Serialization - Force Text
+		</li>
+		<li class="fragment">Tools - Fusion - F. Hub - F. Setup - App ID</li>
+		<!-- li class="fragment">Hierarchy - Fusion - Setup - Setup Networking in the Scene</li -->
+		<li class="fragment">Fusion Launcher (scene 1)</li>
+		<li class="fragment">Package Manager - Multi Player Play Mode</li>
+		<li class="fragment">Window - Multiplayer - Multi Player Play Mode</li>
+	</ol>
+</section>
+
+<section>
+	<h1>Fusion - מושגים</h1>
+	<section>
+		<h2>עצמים</h2>
+		<ul>
+			<li class="fragment">NetworkObject: עצם עם "זהות" רשת <small>(מקביל ל GameObject)</small>.</li>
+			<li class="fragment">NetworkTransform: מיקום עצם רשת <small>(נוסף ל- Transform)</small>.</li>
+			<li class="fragment">Interpolation Target - עצם-משחק שהוא בן של עצם-רשת, ומכיל את כל רכיבי התצוגה שלו.</li>
+			<li class="fragment">NetworkBehavior - בסיס לסקריפטים על עצמי-רשת (במקום MonoBehavior).</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>יצירה והריסה</h2>
+		יש להפוך את השחקן ל"דגם" (prefab).
+		<ul>
+			<li class="fragment">Runner.Spawn: יצירת עצם רשת <small>(במקום Instantiate)</small>.</li>
+			<li class="fragment">Runner.Despawn: הריסת עצם רשת <small>(במקום Destroy)</small>.</li>
+			<li class="fragment">Spawned: אירוע יצירת עצם רשת <small>(במקום Awake, Start)</small>.</li>
+			<li class="fragment">ראו סצנה 2</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>קלט</h2>
+		<ul>
+			<li class="fragment">הקוד המקומי מעדכן את הקלט דרך אירוע OnInput, פונקציה input.Set(data)</small>.</li>
+			<li class="fragment">השחקן קורא את העדכון ב FixedUpdateNetwork, ע"י GetInput(out NetworkInputData data)</small>.</li>
+			<li class="fragment">ראו סצנה 2</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>זרימת הקלט</h2>
+		<ol>
+			<li class="fragment">Update: קוראים את המקלדת והעכבר במחשב המקומי, בכל פריים.</li>
+			<li class="fragment">OnInput: פיוזן מבקש את הקלט, פעם אחת בכל טיק <small>(tick)</small>.</li>
+			<li class="fragment">input.Set(data): מוסרים לפיוזן עותק של הקלט.</li>
+			<li class="fragment">פיוזן שולח את הקלט לשרת / למארח.</li>
+			<li class="fragment">GetInput(out data): השחקן קורא את הקלט, בתוך FixedUpdateNetwork.</li>
+			<li class="fragment">השרת מעדכן את המצב, והתוצאה מגיעה לכל השחקנים <small>(למשל דרך NetworkTransform)</small>.</li>
+		</ol>
+	</section>
+
+	<section>
+		<h2>קלט 1: הגדרת המבנה</h2>
+		<pre dir="ltr"><code class="cs" data-trim>
+public struct NetworkInputData : INetworkInput {
+    public Vector2 moveActionValue;
+    public float lookYaw;
+    public bool shootActionValue;
+    public bool colorActionValue;
+}
+		</code></pre>
+		<ul>
+			<li class="fragment">struct ולא class: הנתונים מועתקים ונשלחים לפי ערך.</li>
+			<li class="fragment">שולחים את <b>כוונת</b> השחקן <small>(לאן לזוז)</small>, ולא את התוצאה <small>(המיקום החדש)</small>. כך קשה יותר לרמות.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>קלט 2: איסוף ושליחה</h2>
+		<pre dir="ltr"><code class="cs" data-trim>
+void Update() {
+    if (shootAction.WasPressedThisFrame())
+        inputData.shootActionValue = true;
+}
+
+public override void OnInput(
+        NetworkRunner runner, NetworkInput input) {
+    inputData.moveActionValue = moveAction.ReadValue&lt;Vector2&gt;();
+    input.Set(inputData);
+    inputData.shootActionValue = false;
+}
+		</code></pre>
+		<ul style="font-size:32px">
+			<li class="fragment">קצב הפריימים שונה מקצב הטיקים, ולכן זוכרים כל לחיצה עד ל-OnInput הבא.</li>
+			<li class="fragment">OnInput נקרא רק אם <span dir="ltr">runner.ProvideInput = true</span>.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>קלט 3: קריאה וביצוע</h2>
+		<pre dir="ltr"><code class="cs" data-trim>
+public override void FixedUpdateNetwork() {
+    if (GetInput(out NetworkInputData inputData)) {
+        // turn and move the player
+        if (HasStateAuthority &amp;&amp; inputData.shootActionValue) {
+            // Runner.Spawn a ball
+        }
+    }
+}
+		</code></pre>
+		<ul>
+			<li class="fragment">תנועה: מתבצעת גם אצל השחקן המקומי <small>(חיזוי - prediction)</small> וגם אצל השרת.</li>
+			<li class="fragment">יצירת עצמים: רק אצל בעל הסמכות על המצב.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>מי מקבל את הקלט?</h2>
+		GetInput מחזירה true רק אצל:
+		<ul>
+			<li class="fragment">בעל הסמכות על הקלט <small>(HasInputAuthority)</small> - השחקן שהעצם שייך לו.</li>
+			<li class="fragment">בעל הסמכות על המצב <small>(HasStateAuthority)</small> - השרת / המארח.</li>
+			<li class="fragment">אצל שאר השחקנים היא מחזירה false; הם רק רואים את התוצאה.</li>
+			<li class="fragment">במצב Shared: אותו שחקן הוא בעל שתי הסמכויות, ולכן הקלט אינו צריך לעבור ברשת.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>דוגמה: כיוון המבט</h2>
+		<ol>
+			<li class="fragment">InputRotator: העכבר מסובב את המצלמה המקומית.</li>
+			<li class="fragment">OnInput: זוית המצלמה נשמרת בשדה lookYaw.</li>
+			<li class="fragment">FixedUpdateNetwork: השחקן מסתובב לפי lookYaw, וזז בכיוון המבט.</li>
+			<li class="fragment">FirstPersonCamera: המצלמה עוקבת אחרי מיקום השחקן - רק אם HasInputAuthority.</li>
+			<li class="fragment">ראו סצנה 2c</li>
+		</ol>
+	</section>
+
+	<section>
+		<h2>עדכונים</h2>
+		<ul>
+			<li class="fragment">FixedUpdateNetwork: עדכון בצורה עקבית <small>(במקום Update, FixedUpdate)</small>.</li>
+			<li class="fragment">Runner.DeltaTime: זמן מתואם ברשת <small>(במקום Time.deltaTime)</small>.</li>
+			<li class="fragment">[Networked]: תכונה המתעדכנת אצל כל השחקנים דרך הרשת.</li>
+		</ul>
+	</section>
+	
+</section>
+
+
+</div><!--slides-->
+</div><!--reveal-->
+
+
+
+<script src="../revealjs/js/reveal.js"></script>
+<script src="../utils/slides.js"></script>
+
+</body>
+</html>
