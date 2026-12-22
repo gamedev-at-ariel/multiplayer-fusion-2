@@ -54,10 +54,6 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
     public virtual void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason) {
         Debug.Log($"OnConnectFailed {remoteAddress} {reason}");
     }
-
-    public virtual void OnUserSimulationMessage(NetworkRunner runner, SimulationMessagePtr message) {
-        Debug.Log($"OnUserSimulationMessage {message}");
-    }
     public virtual void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList) {
         Debug.Log($"OnSessionListUpdated {sessionList}");
     }
@@ -120,7 +116,7 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
         // Needed only when using NetworkRigidBody.
         // Requires the Physics add-on: https://doc.photonengine.com/fusion/current/addons/physics/download
 
-        // Create the NetworkSceneInfo from the current scene
+        // Create the network scene from the current scene
         var currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         int buildIndexFromPath = UnityEngine.SceneManagement.SceneUtility.GetBuildIndexByScenePath(currentScene.path);
 
@@ -134,18 +130,12 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
         Debug.Log($"[StartGame] Scene: {currentScene.name}, Path: {currentScene.path}, BuildIndexFromScene: {currentScene.buildIndex}, buildIndexFromPath: {buildIndexFromPath}");
         if (buildIndexFromPath == -1) {
             Debug.LogError($"CRITICAL ERROR: Scene '{currentScene.path}' is NOT in Build Settings! " +
-                           $"Go to File > Build Settings and add this scene.");
+                           $"Go to File > Build Profile and add this scene.");
             return; // Stop execution
         }
 
         // Now create the SceneRef from the index
         var scene = Fusion.SceneRef.FromIndex(buildIndexFromPath);
-        //var scene = SceneRef.FromPath(SceneManager.GetActiveScene().path); // error
-        var sceneInfo = new NetworkSceneInfo();
-        if (scene.IsValid) {
-            sceneInfo.AddSceneRef(scene, LoadSceneMode.Additive);
-        }
-
         // Start or join (depends on gamemode) a session with a specific name
         await _runner.StartGame(new StartGameArgs() {
             GameMode = mode,

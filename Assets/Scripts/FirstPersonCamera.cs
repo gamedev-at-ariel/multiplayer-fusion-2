@@ -20,15 +20,6 @@ public class FirstPersonCamera: MonoBehaviour {
         if (target == null) return;
 
         transform.position = target.position;  // follow the player
-
         // Do not rotate with the player; this is handled by InputRotator
-        //float mouseX = Input.GetAxis("Mouse X");
-        //float mouseY = Input.GetAxis("Mouse Y");
-
-        //verticalRotation -= mouseY * MouseSensitivity;
-        //verticalRotation = Mathf.Clamp(verticalRotation, -clampRotationAngle, clampRotationAngle);
-
-        //horizontalRotation += mouseX * MouseSensitivity;
-        //transform.rotation = Quaternion.Euler(verticalRotation, horizontalRotation, 0);
     }
 }
