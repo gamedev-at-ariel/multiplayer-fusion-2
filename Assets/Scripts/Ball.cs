@@ -5,14 +5,14 @@ using UnityEngine;
  * This component represents a ball moving at a constant speed.
  */
 public class Ball: NetworkBehaviour {
-    [Networked] private TickTimer lifeTimer { get; set; }
+    [Networked] private Fusion.TickTimer lifeTimer { get; set; }
 
     [SerializeField] float lifeTime = 5.0f;
     [SerializeField] float speed = 5.0f;
     [SerializeField] int damagePerHit = 1;
 
     public override void Spawned() {
-        lifeTimer = TickTimer.CreateFromSeconds(Runner, lifeTime);
+        lifeTimer = Fusion.TickTimer.CreateFromSeconds(Runner, lifeTime);
     }
 
     public override void FixedUpdateNetwork() {

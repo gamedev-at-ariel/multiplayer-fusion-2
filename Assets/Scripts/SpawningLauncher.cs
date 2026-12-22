@@ -82,6 +82,6 @@ public class SpawningLauncher: EmptyLauncher {
 
         // Prepare inputData for the next send.
         inputData.shootActionValue = false; // clear shoot flag
-        inputData.colorActionValue = false; // clear shoot flag
+        inputData.colorActionValue = false; // clear color flag
     }
 }

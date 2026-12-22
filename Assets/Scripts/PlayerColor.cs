@@ -12,7 +12,7 @@ public class PlayerColor : NetworkBehaviour
 
     public override void Spawned() {
         meshRendererToChangeColor = GetComponentInChildren<MeshRenderer>();
-        changeDetector = GetChangeDetector(ChangeDetector.Source.SimulationState);
+        changeDetector = base.GetChangeDetector(ChangeDetector.Source.SimulationState);
 
         if (NetworkedColor != null)
             meshRendererToChangeColor.material.color = NetworkedColor;
