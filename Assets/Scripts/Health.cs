@@ -25,8 +25,8 @@ public class Health: NetworkBehaviour
         }
     }
 
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    // only the StateAuthority calls this function; only the StateAuthority receives the call.
+    [Fusion.Rpc(Fusion.RpcSources.All, Fusion.RpcTargets.StateAuthority)]
+    // Everyone can call this function; only the StateAuthority receives the call.
     public void DealDamageRpc(int damage, RpcInfo info = default) {
         // The code inside here will run on the client which owns this object (has state and input authority).
         Debug.Log($"Health.DealDamageRpc called by {info.Source} (IsInputAuthority: {info.IsInvokeLocal})");
