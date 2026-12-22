@@ -10,19 +10,20 @@ public class SpawningLauncher: EmptyLauncher {
 
     // Part A:   spawn and despawn player characters
 
-    [SerializeField] NetworkPrefabRef _playerPrefab;
-    [SerializeField] Transform[] spawnPoints;
-    private Dictionary<PlayerRef, NetworkObject> _spawnedCharacters = new Dictionary<PlayerRef, NetworkObject>();
+    [SerializeField] Fusion.NetworkPrefabRef playerPrefab;
+    [SerializeField] UnityEngine.Transform[] spawnPoints;
+
+    private Dictionary<Fusion.PlayerRef, Fusion.NetworkObject> _spawnedCharacters = new Dictionary<PlayerRef, NetworkObject>();
     public override void OnPlayerJoined(NetworkRunner runner, PlayerRef joiningPlayer) {
         Debug.Log($"Player {joiningPlayer} joined");
-        bool isAllowedToSpawn = (runner.GameMode == GameMode.Shared)? 
-            (joiningPlayer == runner.LocalPlayer):   // in Shared mode, the local player is allowed to spawn.
-            runner.IsServer;                  // in Host or Server mode, only the server is allowed to spawn.
+        bool isAllowedToSpawn = (runner.GameMode == GameMode.Shared || runner.GameMode == GameMode.Single) ? 
+            (joiningPlayer == runner.LocalPlayer):   // in Shared/Single mode, the local player is allowed to spawn.
+            runner.IsServer;                         // in Host or Server mode, only the server is allowed to spawn.
         if (isAllowedToSpawn) {
             // Create a unique position for the player
             Vector3 spawnPosition = spawnPoints[joiningPlayer.AsIndex % spawnPoints.Length].position;
             //new Vector3((player.RawEncoded % runner.Config.Simulation.PlayerCount) * 3, 0, 0);
-            NetworkObject networkPlayerObject = runner.Spawn(_playerPrefab, spawnPosition, Quaternion.identity, /*input authority:*/ joiningPlayer); // instead of "Instantiate"
+            NetworkObject networkPlayerObject = runner.Spawn(playerPrefab, spawnPosition, Quaternion.identity, /*input authority:*/ joiningPlayer); // instead of "Instantiate"
             // Keep track of the player avatars for easy access
             _spawnedCharacters.Add(joiningPlayer, networkPlayerObject);
         }

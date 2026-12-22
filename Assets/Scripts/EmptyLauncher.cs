@@ -91,8 +91,8 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
 
     // Part B: Starting a game
 
-    protected NetworkRunner _runner;
-    protected NetworkSceneManagerDefault _networkSceneManager;
+    protected Fusion.NetworkRunner _runner;
+    protected Fusion.NetworkSceneManagerDefault _networkSceneManager;
 
     protected async void StartGame(GameMode mode, string sessionName) {
         /**
@@ -111,18 +111,18 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
         }
 
         // Create the Fusion runner and let it know that we will be providing user input
-        _runner = gameObject.AddComponent<NetworkRunner>();
+        _runner = gameObject.AddComponent<Fusion.NetworkRunner>();
         _runner.ProvideInput = true;
 
-        _networkSceneManager = gameObject.AddComponent<NetworkSceneManagerDefault>();
+        _networkSceneManager = gameObject.AddComponent<Fusion.NetworkSceneManagerDefault>();
 
         //gameObject.AddComponent<RunnerSimulatePhysics3D>();  
         // Needed only when using NetworkRigidBody.
         // Requires the Physics add-on: https://doc.photonengine.com/fusion/current/addons/physics/download
 
         // Create the NetworkSceneInfo from the current scene
-        var currentScene = SceneManager.GetActiveScene();
-        int buildIndexFromPath = SceneUtility.GetBuildIndexByScenePath(currentScene.path);
+        var currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        int buildIndexFromPath = UnityEngine.SceneManagement.SceneUtility.GetBuildIndexByScenePath(currentScene.path);
 
         Debug.Log($"=== SCENE DEBUG INFO ===");
         Debug.Log($"Active Scene Name: {currentScene.name}");
@@ -139,7 +139,7 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
         }
 
         // Now create the SceneRef from the index
-        var scene = SceneRef.FromIndex(buildIndexFromPath);
+        var scene = Fusion.SceneRef.FromIndex(buildIndexFromPath);
         //var scene = SceneRef.FromPath(SceneManager.GetActiveScene().path); // error
         var sceneInfo = new NetworkSceneInfo();
         if (scene.IsValid) {
