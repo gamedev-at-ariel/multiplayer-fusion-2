@@ -4,8 +4,12 @@ using Fusion.Sockets;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 // This class demonstrates the most basic procedure for launching Fusion NetworkRunner.
 // INetworkRunnerCallbacks is an interface that contains all "On*" methods relevant to connecting to Fusion Network Runner.
@@ -53,6 +57,10 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
     }
     public virtual void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason) {
         Debug.Log($"OnConnectFailed {remoteAddress} {reason}");
+    }
+    // Not used in Fusion 2.1, but the INetworkRunnerCallbacks interface of Fusion 2.0 still requires it.
+    public virtual void OnUserSimulationMessage(NetworkRunner runner, SimulationMessagePtr message) {
+        Debug.Log($"OnUserSimulationMessage {message}");
     }
     public virtual void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList) {
         Debug.Log($"OnSessionListUpdated {sessionList}");
@@ -109,6 +117,7 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
         // Create the Fusion runner and let it know that we will be providing user input
         _runner = gameObject.AddComponent<Fusion.NetworkRunner>();
         _runner.ProvideInput = true;
+        Destroy(_menu);  // The game is starting, so the menu is no longer needed.
 
         _networkSceneManager = gameObject.AddComponent<Fusion.NetworkSceneManagerDefault>();
 
@@ -147,45 +156,56 @@ public class EmptyLauncher: MonoBehaviour, INetworkRunnerCallbacks {
 
     string SESSION_NAME = "TestRoom";
 
-    // Create and run a simple GUI that allows the player to choose whether to host a new game or join an existing game.
-    protected void OnGUI() {
-        if (_runner == null) {
+    // Create a simple menu that allows the player to choose whether to host a new game or join an existing game.
+    // The menu is built in code, so there is no need to add a canvas to each scene.
+    private GameObject _menu;
 
-            // From Microsoft Copilot
-            GUIStyle style = new GUIStyle(GUI.skin.button); 
-            style.fontSize = 25; 
-            style.normal.textColor = Color.white; 
-            style.hover.textColor = Color.yellow; 
-            style.normal.background = MakeBackground(600, 400, new Color(0.3f, 0.5f, 0.7f, 1.0f)); 
-            style.hover.background = MakeBackground(600, 400, new Color(0.4f, 0.6f, 0.8f, 1.0f)); 
-            style.border = new RectOffset(12, 12, 12, 12);
+    protected virtual void Start() {
+        _menu = new GameObject("LauncherMenu", typeof(Canvas), typeof(GraphicRaycaster));
+        _menu.transform.SetParent(this.transform, false);
+        _menu.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
 
-            int width=100, height=50;
-
-            if (GUI.Button(new Rect(0, 0, width, height), "Host", style)) {
-                StartGame(GameMode.Host, SESSION_NAME);    // This mode requires Internet connection (to the Fusion cloud).
-            }
-            if (GUI.Button(new Rect(0, 1* height, width, height), "Client", style)) {
-                StartGame(GameMode.Client, SESSION_NAME);  // This mode requires Internet connection (to the Fusion cloud).
-            }
-            if (GUI.Button(new Rect(0, 2* height, width, height), "1 Player", style)) {
-                StartGame(GameMode.Single, SESSION_NAME);  // This mode does not require Internet connection
-            }
-            if (GUI.Button(new Rect(0, 3* height, width, height), "Shared", style)) {
-                StartGame(GameMode.Shared, SESSION_NAME);  // This mode does not require Internet connection
-            }
-
+        // UI buttons receive clicks only if there is an EventSystem in the scene.
+        if (FindAnyObjectByType<EventSystem>() == null) {
+            var eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            eventSystem.transform.SetParent(_menu.transform, false);
         }
+
+        AddMenuButton(0, "Host", GameMode.Host);        // This mode requires Internet connection (to the Fusion cloud).
+        AddMenuButton(1, "Client", GameMode.Client);    // This mode requires Internet connection (to the Fusion cloud).
+        AddMenuButton(2, "1 Player", GameMode.Single);  // This mode does not require Internet connection.
+        AddMenuButton(3, "Shared", GameMode.Shared);    // This mode requires Internet connection (to the Fusion cloud).
     }
 
-    // A subroutine for the GUI. From Microsoft Copilot.
-    private Texture2D MakeBackground(int width, int height, Color col) { 
-        Color[] pix = new Color[width * height]; 
-        for (int i = 0; i < pix.Length; i++) { pix[i] = col; } 
-        Texture2D result = new Texture2D(width, height); 
-        result.SetPixels(pix); 
-        result.Apply(); 
-        return result; 
+    // Add a button to the menu, at the given row from the top-left corner of the screen.
+    private void AddMenuButton(int row, string label, GameMode mode) {
+        const int width = 120, height = 50;
+
+        var buttonObject = new GameObject(label, typeof(Image), typeof(Button));
+        buttonObject.transform.SetParent(_menu.transform, false);
+        var buttonRect = buttonObject.GetComponent<RectTransform>();
+        buttonRect.anchorMin = buttonRect.anchorMax = buttonRect.pivot = new Vector2(0, 1);  // top-left
+        buttonRect.anchoredPosition = new Vector2(0, -row * height);
+        buttonRect.sizeDelta = new Vector2(width, height);
+
+        var button = buttonObject.GetComponent<Button>();
+        ColorBlock colors = button.colors;
+        colors.normalColor = colors.selectedColor = new Color(0.3f, 0.5f, 0.7f);
+        colors.highlightedColor = new Color(0.4f, 0.6f, 0.8f);
+        colors.pressedColor = new Color(0.2f, 0.4f, 0.6f);
+        button.colors = colors;
+        button.onClick.AddListener(() => StartGame(mode, SESSION_NAME));
+
+        var textObject = new GameObject("Label", typeof(TextMeshProUGUI));
+        textObject.transform.SetParent(buttonObject.transform, false);
+        var text = textObject.GetComponent<TextMeshProUGUI>();
+        text.text = label;
+        text.fontSize = 25;
+        text.color = Color.white;
+        text.alignment = TextAlignmentOptions.Center;
+        text.raycastTarget = false;
+        text.rectTransform.anchorMin = Vector2.zero;  // fill the button
+        text.rectTransform.anchorMax = Vector2.one;
+        text.rectTransform.sizeDelta = Vector2.zero;
     }
 }
-
